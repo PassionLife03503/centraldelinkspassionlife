@@ -28,7 +28,7 @@ async function serve(req, res) {
   const url = new URL(req.url, 'http://localhost'); const pathname = url.pathname;
   if (pathname.startsWith('/api/')) return api(req, res, pathname, url.searchParams);
   if (pathname === '/go/app' || pathname === '/go/app/') return redirect({ method: req.method, headers: req.headers, url: req.url, query: { slug: 'app' } }, responseAdapter(res));
-  const relative = pathname === '/' ? 'index.html' : pathname === adminPath ? `${adminPath.slice(1)}index.html` : pathname.replace(/^\//, '');
+  const relative = pathname === '/' ? 'index.html' : pathname === adminPath ? `${adminPath.slice(1)}index.html` : pathname.endsWith('/') ? `${pathname.replace(/^\//, '')}index.html` : pathname.replace(/^\//, '');
   const file = path.resolve(root, relative); if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
   try { const data = await fs.readFile(file); res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(data); } catch { res.writeHead(404); res.end('Not found'); }
 }
